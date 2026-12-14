@@ -9,7 +9,7 @@ import visual_behavior_glm.GLM_params as glm_params
 import visual_behavior_glm.GLM_visualization_tools as gvt
 import visual_behavior.ophys.response_analysis.cell_metrics as cell_metrics
 
-def compute_event_metrics(results_pivoted,run_params,groups=['cre_line','equipment','targeted_structure','experience_level'],threshold=0,savefig=False):
+def compute_event_metrics(results_pivoted,run_params,groups=['cre_line','equipment','targeted_structure','experience_level'],threshold=0,savefig=False,ax=None):
     if threshold !=0:
         results_pivoted = results_pivoted.query('(not passive) &(variance_explained_full > @threshold)').copy()
         label='_filtered'
@@ -19,7 +19,7 @@ def compute_event_metrics(results_pivoted,run_params,groups=['cre_line','equipme
     metrics_events = get_metrics(use_events=True)
     results_events = merge_cell_metrics_table(metrics_events, results_pivoted)
     r2_events      = compute_r2(results_events,groups=groups).rename(columns={'r2':'glm_events__metrics_events'})
-    evaluate_against_metrics(results_events.query('not passive'), ymetric='variance_explained_full',xmetric='trace_mean_over_std',savefig=savefig,run_params=run_params,title='All cells\n'+run_params['version'],ylim=(0,100),label=label)
+    evaluate_against_metrics(results_events.query('not passive'), ymetric='variance_explained_full',xmetric='trace_mean_over_std',savefig=savefig,run_params=run_params,title='All cells\n'+run_params['version'],ylim=(0,100),label=label,ax=ax)
     return r2_events
 
 def compute_all(results_pivoted_dff, results_pivoted_events,groups=['cre_line','equipment','targeted_structure','active']):
@@ -77,8 +77,10 @@ def plot_all(results_metrics,version,metric='trace_mean_over_std',savefig=False)
     evaluate_against_metrics(results_metrics.query('equipment_name == "MESO.1"'),xmetric=metric,version=version,savefig=savefig,label='mesoscope_events',title='Mesoscope')
     evaluate_against_metrics(results_metrics.query('equipment_name != "MESO.!"'),xmetric=metric,version=version,savefig=savefig,label='scientifica_events',title='Scientifica')
 
-def evaluate_against_metrics(results_metrics, ymetric='variance_explained_full',xmetric='trace_mean_over_std',savefig=False,run_params=None,label='',title=None,ylim=(0,100)):
-    fig,ax = plt.subplots(figsize=(5,4))
+def evaluate_against_metrics(results_metrics, ymetric='variance_explained_full',xmetric='trace_mean_over_std',savefig=False,run_params=None,label='',title=None,ylim=(0,100),ax=None):
+    created_fig = ax is None
+    if created_fig:
+        fig,ax = plt.subplots(figsize=(5,4))
     mapper = {
         'Slc17a7-IRES2-Cre':'Excitatory',
         'Sst-IRES-Cre':'Sst Inhibitory',
@@ -97,6 +99,7 @@ def evaluate_against_metrics(results_metrics, ymetric='variance_explained_full',
         alpha = 0.05,
         legend=False,
         palette = [gvt.project_colors()[cell_type] for cell_type in cell_types],
+        ax = ax,
     )
     for cre in cell_types:
         x = results_metrics.query('cell_type ==@cre')[xmetric].values.reshape((-1,1))
@@ -107,21 +110,20 @@ def evaluate_against_metrics(results_metrics, ymetric='variance_explained_full',
         score = round(model.score(x,y),2)
         ax.plot(sortx,y_pred, linestyle='--', color=gvt.project_colors()[cre],label=cre+', r^2='+str(score),linewidth=2)
        
-    plt.ylabel(ymetric,fontsize=18)
-    plt.xlabel(xmetric,fontsize=18)
-    plt.tick_params(axis='both',labelsize=16)
-    plt.ylim(ylim[0],ylim[1])
-    plt.xlim(left=0)
-    plt.ylabel('Variance Explained (%)')
-    plt.xlabel('Cell Activity SNR')
+    ax.tick_params(axis='both',labelsize=16)
+    ax.set_ylim(ylim[0],ylim[1])
+    ax.set_xlim(left=0)
+    ax.set_ylabel('Variance Explained (%)',fontsize=18)
+    ax.set_xlabel('Cell Activity SNR',fontsize=18)
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
-    plt.legend()
+    ax.legend()
     #if title is not None:
-    #    plt.title(title)
+    #    ax.set_title(title)
 
-    plt.tight_layout()
-    if savefig:
+    if created_fig:
+        plt.tight_layout()
+    if created_fig and savefig:
         filepath = os.path.join(run_params['figure_dir'], 'variance_explained_vs_'+xmetric+'_'+label+'.png') 
         plt.savefig(filepath)
         filepath = os.path.join(run_params['figure_dir'], 'variance_explained_vs_'+xmetric+'_'+label+'.svg') 

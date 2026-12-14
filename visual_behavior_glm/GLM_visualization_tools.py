@@ -611,7 +611,7 @@ def var_explained_matched(results_pivoted, run_params):
             hue='matched',
             data=all_data,
             hue_order=['Matched', 'Non-matched'],
-            order=['Familiar','Novel 1','Novel >1'],
+            order=['Familiar','Novel','Novel +'],
             palette=[colors[cre],'gray'],
             linewidth=1,
             fliersize=0,
@@ -833,7 +833,7 @@ def plot_licks(session, ax, y_loc=0, t_span=None):
         y_loc*np.ones_like(df['timestamps']),
         marker='o',
         color='white',
-        linestyle='none',
+        linestyle='-',
         alpha=0.9
     )
 
@@ -848,7 +848,7 @@ def plot_rewards(session, ax, y_loc=0, t_span=None):
         y_loc*np.ones_like(df['timestamps']),
         marker='o',
         color='skyblue',
-        linestyle='none',
+        linestyle='-',
         alpha=0.9,
         markersize=12,
     )
@@ -901,7 +901,7 @@ def plot_omissions(session, ax, y_loc=0, t_span=None):
         y_loc*np.ones_like(omissions['start_time']),
         marker='*',
         color='red',
-        linestyle='none'
+        linestyle='-'
     )
 
 
@@ -3386,7 +3386,7 @@ def plot_kernel_heatmap_with_dropout(vip_table, sst_table, slc_table, time_vec,k
     ax1.tick_params(axis='both',labelsize=16)
     ax2.tick_params(axis='both',labelsize=16)
     ax3.tick_params(axis='both',labelsize=16)
-    title = kernel +' kernels'
+    title = kernel.capitalize() +' kernels'
     all_cells=False
     dropout=False
     VE = False
@@ -3999,7 +3999,10 @@ def plot_population_perturbation_inner(x,y,df, dropouts_to_show,sharey=True,all_
                 ax[index].set_title(feature,fontsize=12)
     return ax
 
-def plot_population_averages_by_depth(results_pivoted, run_params, dropouts_to_show = ['all-images','omissions','behavioral','task'],sharey=False,include_zero_cells=True,add_stats=True,extra='',equipment="mesoscope",area=['VISp'],savefig=False):
+def plot_population_averages_by_depth(results_pivoted, run_params, 
+                                      dropouts_to_show = ['all-images','omissions','behavioral','task'], 
+                                      sharey=False, include_zero_cells=True, add_stats=True, extra='', 
+                                      equipment="mesoscope", area=['VISp'], savefig=False):
     '''
         Plots the average dropout scores for each cre line, on each experience level. 
         Includes all cells, and matched only cells. 
@@ -4076,7 +4079,7 @@ def plot_population_averages_by_depth(results_pivoted, run_params, dropouts_to_s
                 palette={'upper':'black','lower':'gray'},
                 linestyles=['-','--'],
                 markers=['o','x'],
-                join=True,
+                linestyle='-',
                 dodge=True,
                 ax=ax[index]
             )
@@ -4218,7 +4221,7 @@ def plot_population_averages_by_area(results_pivoted, run_params, dropouts_to_sh
                 palette=area_colors,
                 linestyles=linestyles,
                 markers=markers,
-                join=False,
+                linestyle='none',
                 dodge=dodge,
                 ax=ax[index]
             )
@@ -4393,7 +4396,7 @@ def plot_population_averages(results_pivoted, run_params,
                 hue_order = ['Vip-IRES-Cre','Sst-IRES-Cre','Slc17a7-IRES2-Cre'],
                 order=experience_levels,
                 palette = colors,
-                join=True,
+                linestyle='-',
                 ax=ax[index],
                 legend=False,
             )
@@ -4449,7 +4452,7 @@ def plot_population_averages(results_pivoted, run_params,
                         order=['Familiar','Novel','Novel +', 'dummy'], #Fix for seaborn bug
                         hue_order=experience_levels,
                         palette = colors,
-                        join=False,
+                        linestyle='none',
                         ax=ax[index]
                     )
     
@@ -4464,7 +4467,7 @@ def plot_population_averages(results_pivoted, run_params,
                     y=feature,
                     order=experience_levels,
                     color='lightgray',
-                    join=True,
+                    linestyle='-',
                     ax=ax[index],
                 )
     
@@ -4476,7 +4479,7 @@ def plot_population_averages(results_pivoted, run_params,
                         y=feature,
                         order=experience_levels,
                         color='navajowhite',
-                        join=True,
+                        linestyle='-',
                         ax=ax[index],
                     )
                 if matched_with_variance_explained:
@@ -4487,7 +4490,7 @@ def plot_population_averages(results_pivoted, run_params,
                         y=feature,
                         order=experience_levels,
                         color='navajowhite',
-                        join=True,
+                        linestyle='-',
                         ax=ax[index],
                     )
                  
@@ -4529,7 +4532,7 @@ def plot_population_averages(results_pivoted, run_params,
                                 ax[index].text(np.mean([row.x1,row.x2]),yh, '*')
                     # ax[index].set_ylim(0,ytop*1.25)
             ax[0].set_ylabel('Coding Score',fontsize=18)
-            plt.suptitle(cell_type,fontsize=18)
+            plt.suptitle(cell_type, fontsize=18)
             fig.tight_layout()
             filename = run_params['figure_dir']+'/dropout_average_'+cell_type[0:3]+extra+'.svg' 
             if savefig:
@@ -4550,7 +4553,7 @@ def plot_population_averages(results_pivoted, run_params,
             hue_order = ['Vip-IRES-Cre','Sst-IRES-Cre','Slc17a7-IRES2-Cre'],
             order=experience_levels,
             palette = colors,
-            join=True,
+            linestyle='-',
             ax=ax[3]
         )
         ax[3].get_legend().remove()
@@ -4608,7 +4611,7 @@ def plot_population_averages(results_pivoted, run_params,
                         order=['Familiar','Novel','Novel +', 'dummy'], #Fix for seaborn bug
                         hue_order=experience_levels,
                         palette = colors,
-                        join=False,
+                        linestyle='none',
                         ax=ax[cindex]
                     )
 
@@ -4623,7 +4626,7 @@ def plot_population_averages(results_pivoted, run_params,
                 y=feature,
                 order=experience_levels,
                 color='lightgray',
-                join=True,
+                linestyle='-',
                 ax=ax[cindex],
             )
 
@@ -4634,7 +4637,7 @@ def plot_population_averages(results_pivoted, run_params,
                     y=feature.replace('_within','_across'),
                     order=experience_levels,
                     color='yellowgreen',
-                    join=True,
+                    linestyle='-',
                     ax=ax[cindex],
                 )               
 
@@ -4647,7 +4650,7 @@ def plot_population_averages(results_pivoted, run_params,
                     y=feature,
                     order=experience_levels,
                     color='navajowhite',
-                    join=True,
+                    linestyle='-',
                     ax=ax[cindex],
                 )
             if matched_with_variance_explained:
@@ -4658,14 +4661,14 @@ def plot_population_averages(results_pivoted, run_params,
                     y=feature,
                     order=experience_levels,
                     color='navajowhite',
-                    join=True,
+                    linestyle='-',
                     ax=ax[cindex],
                 )
              
            
  
-            if (cindex !=3 )&( not across_session):
-                ax[cindex].get_legend().remove() 
+            # if (cindex !=3 )&( not across_session):
+            #     ax[cindex].get_legend().remove() 
             if '_signed' in feature:
                 ax[cindex].axhline(0,color='k',linestyle='--',alpha=.25)
             ax[cindex].set_title(cell_type,fontsize=20)
@@ -4720,8 +4723,8 @@ def plot_population_averages(results_pivoted, run_params,
         clean_feature = clean_feature.replace('_negative',' inhibited')
         clean_feature = clean_feature.replace('_within','')
         clean_feature = clean_feature.replace('_', ' ')
-        ax[0].set_ylabel(clean_feature+'\nCoding score',fontsize=20)
-        plt.suptitle(clean_feature, fontsize=18)
+        ax[0].set_ylabel(clean_feature.capitalize()+'\ncoding score',fontsize=20)
+        plt.suptitle(clean_feature.capitalize(), fontsize=22)
         if '_signed' not in feature:
             ax[0].set_ylim(bottom=0)
             ax[1].set_ylim(bottom=0)
